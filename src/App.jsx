@@ -10,70 +10,85 @@ import ProtectedRoute from './components/ProtectedRoute';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-/**
- * TaskCore Auth & Dashboard
- */
 export default function App() {
   const [supabase, setSupabase] = useState(null);
-  const [libLoaded, setLibLoaded] = useState(false);
   const [user, setUser] = useState(null);
+  const [isInitializing, setIsInitializing] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Load Supabase via Script Injection
+  // 1. Initialize Supabase (Script Injection)
   useEffect(() => {
+    if (window.supabase) {
+      if (!supabase) {
+        initClient();
+      }
+      return;
+    }
+
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     script.async = true;
-    script.onload = () => {
-      if (window.supabase) {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        setSupabase(client);
-        setLibLoaded(true);
-      }
-    };
+    script.onload = initClient;
     document.head.appendChild(script);
-    return () => document.head.removeChild(script);
+
+    function initClient() {
+      const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          flowType: 'pkce',
+          detectSessionInUrl: true,
+          persistSession: true,
+          autoRefreshToken: true,
+        },
+      });
+      setSupabase(client);
+    }
   }, []);
 
-  // Check for active session once library is loaded
+  // 2. Handle Auth State & Routing
   useEffect(() => {
     if (!supabase) return;
 
-    const checkUser = async () => {
+    // Get initial session
+    const checkSession = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session) {
-          setUser(session.user);
-          if (location.pathname === '/login' || location.pathname === '/') {
+        handleSession(session);
+      } catch (error) {
+        console.error('Session check failed:', error);
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
+    checkSession();
+
+    // Listen for changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        handleSession(session);
+
+        if (event === 'SIGNED_IN' || event === 'password_recovery') {
+          // Redirect to dashboard if on public routes
+          if (location.pathname === '/login' || location.pathname === '/' || location.pathname === '/signup') {
             navigate('/dashboard');
           }
         }
-      } catch (err) {
-        console.error("Auth initialization error:", err);
-      }
-    };
-    checkUser();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) {
-        setUser(session.user);
-        // Only redirect if we are on auth pages or root, otherwise let router handle it
-        if (location.pathname === '/login' || location.pathname === '/') {
-          navigate('/dashboard');
-        }
-      } else {
-        setUser(null);
-        if (location.pathname === '/dashboard') {
+        if (event === 'SIGNED_OUT') {
           navigate('/login');
         }
       }
-    });
+    );
 
     return () => {
-      if (subscription) subscription.unsubscribe();
+      subscription.unsubscribe();
     };
-  }, [supabase]); // Removed navigate/location from dependency to avoid loop, though checking if needed
+  }, [supabase]); // Run once when supabase is ready
+
+  const handleSession = (session) => {
+    setUser(session?.user ?? null);
+  };
 
   const handleSignOut = async () => {
     if (!supabase) return;
@@ -81,20 +96,21 @@ export default function App() {
     navigate('/login');
   };
 
-  if (!libLoaded) {
+  if (isInitializing) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
         <Loader2 className="animate-spin text-indigo-600 mb-2" size={32} />
-        <p className="text-slate-500 font-medium animate-pulse">Initializing TaskCore Auth...</p>
+        <p className="text-slate-500 font-medium animate-pulse">Loading TaskCore...</p>
       </div>
     );
   }
 
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<Auth supabase={supabase} />} />
-      <Route path="/signup" element={<Auth supabase={supabase} initialView="signup" />} />
+      <Route path="/" element={user ? <Dashboard user={user} onSignOut={handleSignOut} supabase={supabase} /> : <LandingPage />} />
+      <Route path="/login" element={user ? <Dashboard user={user} onSignOut={handleSignOut} supabase={supabase} /> : <Auth supabase={supabase} />} />
+      <Route path="/signup" element={user ? <Dashboard user={user} onSignOut={handleSignOut} supabase={supabase} /> : <Auth supabase={supabase} initialView="signup" />} />
+
       <Route
         path="/dashboard"
         element={

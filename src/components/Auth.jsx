@@ -1,14 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-    LogIn,
-    UserPlus,
     User,
     Mail,
     Lock,
     CheckCircle2,
     Loader2
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 export default function Auth({ supabase, initialView = 'login' }) {
     const [view, setView] = useState(initialView);
@@ -17,34 +14,6 @@ export default function Auth({ supabase, initialView = 'login' }) {
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
-    const navigate = useNavigate();
-
-    /* ✅ CHECK SESSION ON PAGE LOAD */
-    useEffect(() => {
-        if (!supabase) return;
-
-        const checkSession = async () => {
-            const { data } = await supabase.auth.getSession();
-            if (data?.session) {
-                navigate('/dashboard', { replace: true });
-            }
-        };
-
-        checkSession();
-
-        /* ✅ LISTEN TO AUTH STATE CHANGES */
-        const { data: authListener } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
-                if (session) {
-                    navigate('/dashboard', { replace: true });
-                }
-            }
-        );
-
-        return () => {
-            authListener.subscription.unsubscribe();
-        };
-    }, [supabase, navigate]);
 
     const handleSignUp = async (e) => {
         e.preventDefault();
@@ -57,7 +26,7 @@ export default function Auth({ supabase, initialView = 'login' }) {
             email,
             password,
             options: {
-                emailRedirectTo: window.location.origin + '/dashboard',
+                emailRedirectTo: window.location.origin + '/login',
                 data: { full_name: name },
             },
         });
@@ -86,9 +55,11 @@ export default function Auth({ supabase, initialView = 'login' }) {
             password,
         });
 
-        if (error) setError(error.message);
-
-        setLoading(false);
+        if (error) {
+            setError(error.message);
+            setLoading(false);
+        }
+        // Success redirect is handled by App.jsx onAuthStateChange
     };
 
     return (
@@ -108,11 +79,10 @@ export default function Auth({ supabase, initialView = 'login' }) {
 
                 {error && (
                     <div
-                        className={`mb-6 p-4 text-sm rounded-lg border ${
-                            error.includes('successful')
+                        className={`mb-6 p-4 text-sm rounded-lg border ${error.includes('successful')
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : 'bg-red-50 text-red-600'
-                        }`}
+                            }`}
                     >
                         {error}
                     </div>
@@ -145,7 +115,7 @@ export default function Auth({ supabase, initialView = 'login' }) {
                             <input
                                 type="email"
                                 required
-                                placeholder ='aadi24@gmail.com'
+                                placeholder='aadi24@gmail.com'
                                 className="w-full pl-10 pr-4 py-2.5 border rounded-lg"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
