@@ -43,7 +43,7 @@ const Navbar = () => {
                         <a href="#workflow" className="text-sm font-medium text-slate-600 hover:text-amber-500 transition-colors">Workflow</a>
                         <div className="flex items-center gap-4 ml-4">
                             <button onClick={() => navigate('/login')} className="px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 rounded-2xl transition-all">Login</button>
-                            <button onClick={() => navigate('/login')} className="px-6 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-2xl shadow-sm hover:shadow-lg transition-all">Get Started</button>
+                            <button onClick={() => navigate('/signup')} className="px-6 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-2xl shadow-sm hover:shadow-lg transition-all">Get Started</button>
                         </div>
                     </div>
 
@@ -60,7 +60,7 @@ const Navbar = () => {
                     <a href="#workflow" className="block px-4 py-2 text-slate-600 font-medium" onClick={() => setMobileMenuOpen(false)}>Workflow</a>
                     <div className="grid grid-cols-2 gap-4 pt-2">
                         <button onClick={() => navigate('/login')} className="px-4 py-3 text-center font-semibold text-slate-900 bg-slate-50 rounded-2xl">Login</button>
-                        <button onClick={() => navigate('/login')} className="px-4 py-3 text-center font-semibold text-white bg-amber-500 rounded-2xl">Sign Up</button>
+                        <button onClick={() => navigate('/signup')} className="px-4 py-3 text-center font-semibold text-white bg-amber-500 rounded-2xl">Sign Up</button>
                     </div>
                 </div>
             )}
@@ -92,7 +92,7 @@ const Hero = () => {
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <button onClick={() => navigate('/login')} className="w-full sm:w-auto px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                    <button onClick={() => navigate('/signup')} className="w-full sm:w-auto px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
                         Start for free <ArrowRight size={20} />
                     </button>
                     <a href="#features" className="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 text-slate-900 font-bold rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2">
@@ -312,7 +312,7 @@ export default function LandingPage() {
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                         <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-8">Ready to clear the noise?</h2>
                         <p className="text-amber-100 text-lg mb-10 max-w-xl mx-auto">Join 10,000+ users who have automated their productivity workflow with the 4-day rule.</p>
-                        <button onClick={() => navigate('/login')} className="inline-flex px-10 py-5 bg-white text-amber-600 font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                        <button onClick={() => navigate('/signup')} className="inline-flex px-10 py-5 bg-white text-amber-600 font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all transform hover:-translate-y-1">
                             Get Started for Free
                         </button>
                     </div>

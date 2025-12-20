@@ -94,6 +94,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<Auth supabase={supabase} />} />
+      <Route path="/signup" element={<Auth supabase={supabase} initialView="signup" />} />
       <Route
         path="/dashboard"
         element={
